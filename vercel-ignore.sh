@@ -20,6 +20,9 @@ EXCLUDES=(
   ':(exclude,glob)**/*.R'
   ':(exclude,glob)*.Rproj'
   ':(exclude,glob)README.md'
+  # the Chug Tracker's redeemed list: the page reads it live from GitHub,
+  # so marking a chug doesn't need a build
+  ':(exclude)src/data/chug-redeemed.json'
 )
 
 ref="${VERCEL_GIT_COMMIT_REF:-}"

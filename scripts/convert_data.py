@@ -246,6 +246,120 @@ def build_headshots(player_ids: pd.DataFrame, drafts: pd.DataFrame,
     return headshots
 
 
+# ---- Chug Tracker: what each zero-point starter actually did -----------------
+# A position player (not a kicker or defense) started at 0 or less owes his
+# owner a chug. The page finds those in starters.json itself; this adds the
+# NFL stat line behind each one, from the weekly stats fetch_data.R already
+# saves, so the card can say "1 rec on 2 targets, 5 yds; 1 fumble lost",
+# "did not play" or "bye week". Current season only. Never fatal: with no
+# stats the page still lists every chug, just without the line.
+
+# ESPN's team codes -> nflverse's
+ESPN_TO_NFLVERSE = {
+    "KCC": "KC", "NEP": "NE", "GBP": "GB", "TBB": "TB", "NOS": "NO",
+    "SFO": "SF", "JAC": "JAX", "OAK": "LV", "LAR": "LA", "WSH": "WAS",
+}
+CHUG_EXEMPT = {"K", "DST", "D/ST"}
+BENCH = {"BE", "IR"}
+
+
+def _n(row, key) -> int:
+    val = row.get(key)
+    try:
+        f = float(val)
+    except (TypeError, ValueError):
+        return 0
+    return 0 if f != f else int(round(f))
+
+
+def chug_stat_line(row) -> str:
+    """One NFL stat line, only the parts he took part in."""
+    parts = []
+    if _n(row, "attempts") > 0:
+        p = (f"{_n(row, 'completions')}/{_n(row, 'attempts')} passing, "
+             f"{_n(row, 'passing_yards')} yds, {_n(row, 'passing_tds')} TD, "
+             f"{_n(row, 'passing_interceptions')} INT")
+        if _n(row, "sacks_suffered") > 0:
+            p += f", sacked {_n(row, 'sacks_suffered')}x"
+        parts.append(p)
+    if _n(row, "carries") > 0:
+        p = f"{_n(row, 'carries')} car, {_n(row, 'rushing_yards')} yds"
+        if _n(row, "rushing_tds") > 0:
+            p += f", {_n(row, 'rushing_tds')} TD"
+        parts.append(p)
+    if _n(row, "targets") > 0 or _n(row, "receptions") > 0:
+        tgt = _n(row, "targets")
+        p = (f"{_n(row, 'receptions')} rec on {tgt} target{'' if tgt == 1 else 's'}, "
+             f"{_n(row, 'receiving_yards')} yds")
+        if _n(row, "receiving_tds") > 0:
+            p += f", {_n(row, 'receiving_tds')} TD"
+        parts.append(p)
+    lost = _n(row, "fumbles_lost_total")
+    if lost > 0:
+        parts.append(f"{lost} fumble{'' if lost == 1 else 's'} lost")
+    return "; ".join(parts) if parts else "Played, no targets or touches"
+
+
+def build_chug_stats(starters: pd.DataFrame, player_ids: pd.DataFrame) -> dict:
+    season = int(starters["season"].max())
+    s = starters[starters["season"] == season]
+    s = s[~s["lineup_slot"].isin(BENCH | CHUG_EXEMPT) & ~s["pos"].isin(CHUG_EXEMPT)]
+    s = s[s["player_score"].notna() & (s["player_score"] <= 0)]
+    if s.empty:
+        return {}
+
+    stats = read_rds("player_stats")
+    stats = stats[(stats["season"] == season) & (stats["season_type"] == "REG")]
+    if stats.empty:
+        return {}
+    by_player = {(int(r["week"]), r["player_id"]): r for r in stats.to_dict("records")}
+    # who each NFL team played each week (no rows that week: a bye)
+    opponent = {(int(r["week"]), r["team"]): r["opponent_team"]
+                for r in stats[["week", "team", "opponent_team"]].drop_duplicates().to_dict("records")}
+    played_weeks = {wk for wk, _ in opponent}
+
+    gsis = {}
+    for row in player_ids[["espn_id", "gsis_id"]].dropna().itertuples(index=False):
+        try:
+            gsis[int(float(row.espn_id))] = row.gsis_id
+        except (TypeError, ValueError):
+            pass
+
+    out = {}
+    for r in s.to_dict("records"):
+        week, pid = int(r["week"]), int(r["player_id"])
+        if week not in played_weeks:
+            continue  # the week's NFL stats aren't in yet
+        team = ESPN_TO_NFLVERSE.get(r.get("team"), r.get("team"))
+        line = by_player.get((week, gsis.get(pid)))
+        if line is not None:
+            entry = {"status": "played", "line": chug_stat_line(line),
+                     "team": line["team"], "opp": line["opponent_team"]}
+        elif (week, team) in opponent:
+            entry = {"status": "dnp", "team": team, "opp": opponent[(week, team)]}
+        elif any(t == team for _, t in opponent):
+            entry = {"status": "bye", "team": team}
+        else:
+            entry = {"status": "dnp"}  # a free agent now: his team that week isn't known
+        out[f"{season}-{week}-{pid}"] = entry
+    return out
+
+
+def write_chug_stats(starters: pd.DataFrame, player_ids: pd.DataFrame) -> None:
+    path = os.path.join(OUT_DIR, "chug-stats.json")
+    try:
+        stats = build_chug_stats(starters, player_ids)
+    except Exception as e:  # an enrichment: never hold the league data back
+        print(f"  [warn] chug stat lines not rebuilt ({e}); keeping the last file")
+        return
+    if not stats and os.path.exists(path):
+        print("  [warn] no chug stat lines built; keeping the last file")
+        return
+    with open(path, "w") as f:
+        json.dump(stats, f, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
+    print(f"  src/data/chug-stats.json  ({len(stats)} zero-point starters)")
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -296,6 +410,8 @@ def main():
         json.dump(headshots, f, separators=(",", ":"), ensure_ascii=False)
     print(f"  src/data/headshots.json  ({len(headshots)} players, "
           f"{os.path.getsize(path) // 1024} KB)")
+
+    write_chug_stats(starters, player_ids)
 
 
 if __name__ == "__main__":
