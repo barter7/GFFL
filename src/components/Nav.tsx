@@ -15,6 +15,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
       ["/recaps", "Recaps"],
       ["/standings", "Standings"],
       ["/matchups", "Matchups"],
+      ["/chug-tracker", "Chug Tracker"],
       ["/drafts", "Drafts"],
       ["/keepers", "Keepers"],
     ],

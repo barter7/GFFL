@@ -35,6 +35,24 @@ npm run build      # static export to out/
 The repo is zero-config for Vercel: import it at vercel.com/new (framework
 preset: Next.js) and deploy. Every push builds a fully static site.
 
+## Chug Tracker
+
+`/chug-tracker` lists every chug owed this season: a position player (not a
+kicker or defense) started at 0 points or less, one card each.
+
+- The list is computed at build time from `src/data/starters.json`
+  (`src/lib/chugs.ts`). The NFL stat line on each card comes from
+  `src/data/chug-stats.json`, which `scripts/convert_data.py` rebuilds on
+  every data refresh from the weekly stats `fetch_data.R` already saves.
+- Which chugs are **redeemed** is `src/data/chug-redeemed.json`. The page
+  reads it live from GitHub, so a mark shows for everyone straight away;
+  `vercel-ignore.sh` keeps that file from triggering a build.
+- **Marking one redeemed** (commissioner): at the bottom of the page, choose
+  *Commissioner: mark chugs redeemed* and paste a GitHub fine-grained token
+  for this repository with **Contents: Read and write** (once per device; it
+  is kept in that browser only). Every card then has a *Mark redeemed* /
+  *Undo* button, and each press is a commit to that file.
+
 ## Updating league data
 
 ### Automated (daily, in season)
