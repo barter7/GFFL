@@ -137,11 +137,13 @@ function buildOwnerLookup(drafts: RawDraftRow[]): Map<string, string> {
 }
 
 // Regular season length changed over the years:
-// 2017-2018 weeks 1-13, 2019-2020 weeks 1-14, 2021+ weeks 1-15.
+// 2017-2018 weeks 1-13, 2019-2020 weeks 1-14, 2021-2025 weeks 1-15,
+// 2026+ weeks 1-14 (ESPN's 2026 schedule ends at week 14 with 12 teams).
 export function classifyGameType(season: number, week: number): "Regular Season" | "Playoffs" {
   if (season <= 2018 && week <= 13) return "Regular Season";
   if ((season === 2019 || season === 2020) && week <= 14) return "Regular Season";
-  if (season >= 2021 && week <= 15) return "Regular Season";
+  if (season >= 2021 && season <= 2025 && week <= 15) return "Regular Season";
+  if (season >= 2026 && week <= 14) return "Regular Season";
   return "Playoffs";
 }
 
