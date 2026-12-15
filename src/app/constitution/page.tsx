@@ -84,8 +84,8 @@ export default function ConstitutionPage() {
           ["Trades", <>Unlimited, no review, players only — no draft picks <Pending>*Pending vote</Pending></>],
           ["League fee", "$100 per team — $1,200 total pot, all paid out"],
           ["Draft", "Tuesday, September 8, 2026, 8:00 PM ET — snake, 90s per pick"],
-          ["Regular season", "NFL Weeks 1–15"],
-          ["Playoffs", <>4 teams — semifinals Week 16, championship Week 17 <Pending>*After expanding to 12 teams, pending vote</Pending></>],
+          ["Regular season", "NFL Weeks 1–14"],
+          ["Playoffs", <>6 teams, top two seeds on a bye — quarterfinals Week 15, semifinals Week 16, championship Week 17 <Pending>*Set for 2026 after expanding to 12 teams</Pending></>],
         ]}
       />
 
@@ -559,30 +559,32 @@ export default function ConstitutionPage() {
 
       <Sec>Section 5 : Postseason</Sec>
       <InShort>
-        a 15-week regular season, then the top four teams play semifinals in Week 16
-        and the championship in Week 17. No byes, no reseeding. Everyone else plays a
+        a 14-week regular season, then six teams make the playoffs. The top two seeds
+        get a bye, the other four play quarterfinals in Week 15, then semifinals in Week
+        16 and the championship in Week 17. No reseeding. Everyone else plays a
         consolation ladder for pride. Week 18 does not count.
       </InShort>
 
       <Sub>5.1 : Playoffs</Sub>
       <p>
-        The regular season is <strong>15 weeks</strong>, beginning NFL Week 1, with one
+        The regular season is <strong>14 weeks</strong>, beginning NFL Week 1, with one
         matchup per week.
       </p>
       <p>
-        At the end of the season <strong>4 teams make the playoffs</strong> — the four
-        best records, seeded 1 through 4. There are no division winners and no
-        automatic berths, because the league is a single division. There are no
-        first-round byes.
+        At the end of the season <strong>6 teams make the playoffs</strong> — the six
+        best records, seeded 1 through 6. There are no division winners and no
+        automatic berths, because the league is a single division. Seeds 1 and 2 get a
+        <strong>first-round bye</strong>.
       </p>
       <p>
         Each playoff matchup lasts one week and the winner advances. The bracket does
-        not reseed after the semifinals, and there is no home field advantage.
+        not reseed, and there is no home field advantage.
       </p>
       <Ledger
         head={["Week", "Round", "Matchups"]}
         rows={[
-          ["Week 16", "Semifinals", "Seed 1 vs. Seed 4; Seed 2 vs. Seed 3"],
+          ["Week 15", "Quarterfinals", "Seed 3 vs. Seed 6; Seed 4 vs. Seed 5 (Seeds 1 and 2 on a bye)"],
+          ["Week 16", "Semifinals", "Seed 1 vs. the Seed 4/5 winner; Seed 2 vs. the Seed 3/6 winner"],
           ["Week 17", "Championship", "Semifinal winners"],
           ["Week 17", "Third-Place Game", "Semifinal losers"],
         ]}
@@ -619,7 +621,7 @@ export default function ConstitutionPage() {
         Teams that do not qualify for the playoffs play out a consolation ladder. It
         carries no prize money and does not affect the determination of last place
         under Section 2.5. It exists so that every owner still has a game to watch in
-        Weeks 16 and 17.
+        Weeks 15 through 17.
       </p>
 
       <hr className={styles.rule} />
@@ -631,8 +633,9 @@ export default function ConstitutionPage() {
           ["League fee deadline", "Tuesday, September 8, 2026"],
           ["Keeper declarations lock", "One hour before the draft"],
           ["Draft", "Tuesday, September 8, 2026, 8:00 PM ET"],
-          ["Regular season", "NFL Weeks 1–15"],
+          ["Regular season", "NFL Weeks 1–14"],
           ["Trade deadline", "Monday, November 9, 2026, 1:00 PM ET"],
+          ["Quarterfinals", "NFL Week 15"],
           ["Semifinals", "NFL Week 16"],
           ["Championship & third-place game", "NFL Week 17"],
           ["Payouts distributed", "Within two weeks of the championship"],
