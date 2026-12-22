@@ -194,6 +194,23 @@ def drop_incomplete_weeks(schedule: pd.DataFrame, starters: pd.DataFrame):
     final. Historical seasons are left untouched.
     """
     max_season = int(schedule["season"].max())
+    # Playoff byes: ESPN lists the bye team with no opponent (and a 0 opponent
+    # score). They aren't games, so they're dropped here, and their lineups
+    # with them, before the completeness check (a bye row would otherwise
+    # mark every playoff week incomplete forever).
+    bye = schedule["opponent_id"].isna() & (schedule["season"] == max_season)
+    if bye.any():
+        byes = schedule[bye][["season", "week", "franchise_id"]]
+        print(f"  Dropping {len(byes)} playoff bye row(s): "
+              + ", ".join(f"wk{int(r.week)} team {int(r.franchise_id)}" for r in byes.itertuples()))
+        schedule = schedule[~bye]
+        if {"season", "week", "franchise_id"} <= set(starters.columns):
+            keys = set(map(tuple, byes.astype(int).values.tolist()))
+            on_bye = [
+                (int(se), int(wk), int(f)) in keys
+                for se, wk, f in zip(starters["season"], starters["week"], starters["franchise_id"])
+            ]
+            starters = starters[[not x for x in on_bye]]
     cur = schedule[schedule["season"] == max_season]
     incomplete = []
     for week, grp in cur.groupby("week"):
