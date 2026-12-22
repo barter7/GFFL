@@ -57,8 +57,9 @@ invent the rest from the week.
 
 ## Standings
 ---
-Sign-off. *Message From the Commissioner: "one or two lines."* — written in
-character every week (the commissioner is also the recapper, Remix to Commission).
+Sign-off. *Message From the Commissioner: "one or two lines."* — in the
+commissioner's voice but in the third person ("The office…", "The
+commissioner…"), never "I" (see §3).
 ```
 
 About 1,500–2,000 words. The original ran about 1,300.
@@ -72,7 +73,12 @@ About 1,500–2,000 words. The original ran about 1,300.
   scolded player's response), but don't reuse the same *jokes* or phrases.
   Grep the last two recaps before publishing ("the log", "roast", "editorial
   policy" were overused in weeks 1–2).
-- The recapper is also a manager. Self-deprecation beats gloating.
+- **Never write in the first person for the commissioner** (Tom, Remix to
+  Commission). The column has no "I", "me", "my" or "we": cover Tom and
+  Remix to Commission in the third person like any other manager, with the
+  same ribbing. The commissioner's message is in the third person too ("The
+  office notes…", "The commissioner has…"). Tom asked for this in December
+  2026; earlier recaps used "I" and shouldn't be copied on this point.
 
 ## 4. Editing a posted recap
 
